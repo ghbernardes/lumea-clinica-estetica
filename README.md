@@ -142,3 +142,25 @@ Imagens: `docs/PROMPT-IMAGENS-GPT.md` agora é um prompt único com as 42 imagen
 - **Painel:** ícones de traço do Lucide (`src/icons.js`, licença ISC, só os 32 usados) no menu, na busca e nos cartões; menu agrupado (Dia a dia, Cuidados e conteúdo, Gestão) em pílulas, com item ativo em vinho.
 - **Gráficos:** os cartões da visão geral mostram dados reais dos últimos 7 dias (área + linha desenhada) e a tendência; as barras ganharam posição e percentual; as etapas comerciais viraram rosca com legenda.
 - **Manifesto:** 12 etiquetas com palavras e mensagens, em três profundidades, flutuando sem parar atrás do texto, subindo com a rolagem e fugindo um pouco do mouse.
+
+## Versão 3.5 (22/11/2026): abertura nova, autonomia da cliente e painel operacional
+
+**Site**
+- Abertura editorial: monograma desenhado, LUMÉA letra a letra, fio dourado e página que se abre em duas sobre o fio. Pode ser pulada com clique, toque, tecla ou rolagem.
+- Janelas (cuidados, especialistas, artigos, quiz) nascem do botão clicado.
+- Jornada com fio ondulado desenhado pela rolagem; especialistas em rolagem horizontal presa; rodapé em cortina (computador).
+- Galeria arrastada com o mouse continua deslizando e desacelera (inércia).
+- **Minha avaliação**: toda solicitação ganha um código (ex.: LUM-A2B3). Com ele a cliente vê, remarca (só horários livres) ou cancela, baixa o .ics e abre o preparo. Atalho: `index.html#minha-avaliacao`.
+- **Preparo para a consulta**: checklist por categoria do cuidado, salvo por solicitação.
+- **Comparar cuidados**: até três lado a lado (duração, sessões, recuperação, profissional). Também a partir da lista e do detalhe.
+- **Acessibilidade**: reduzir movimento, mais contraste e texto maior, salvos no navegador.
+- **Instalar como app (PWA)**: manifesto, ícones e `sw.js` (rede primeiro para código, cópia guardada para imagens). Funciona sem internet após a primeira visita. `?semsw` desliga o registro para testes.
+
+**Painel**
+- Agenda da semana em grade (seg–sáb): arraste para remarcar, com checagem de funcionamento e conflito por profissional, e botão Desfazer.
+- Novo módulo **Lembretes**: hoje e amanhã, mensagem pronta e editável, copiar, abrir WhatsApp (só com número real de teste), marcar como enviado e confirmar presença. Contador no menu.
+- **Linha do tempo da cliente**: contatos, interações, agendamentos, pacotes e retornos em ordem.
+- **Metas do mês** na visão geral (avaliações e pacotes, ajustáveis) e resumo dos lembretes.
+- **Funil de conversão** nos relatórios, com contatos parados há mais de 7 dias, e botão **Imprimir / PDF** com layout limpo.
+- **Modo escuro** do painel (botão da lua no topo).
+- Correções: contagem animada dos indicadores voltou a funcionar; o pacote portátil (`dist`) agora inclui os ícones.

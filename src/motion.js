@@ -2,7 +2,7 @@
    Sem GSAP, com prefers-reduced-motion ou se algo falhar, o conteúdo aparece completo e estático. */
 let ctx=null,spy=null,journeyIO=null,registered=false;
 const G=()=>globalThis.gsap,ST=()=>globalThis.ScrollTrigger,SPLIT=()=>globalThis.SplitText;
-const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('a11y-calm');
 const finePointer=()=>matchMedia('(hover: hover) and (pointer: fine)').matches;
 export const motionOn=()=>!!G()&&!reduce();
 const $=(s,root=document)=>root.querySelector(s),$$=(s,root=document)=>[...root.querySelectorAll(s)];
@@ -43,21 +43,33 @@ function stackSections(){const g=G(),mm=g.matchMedia();mm.add('(min-width: 1025p
   const tween=g.to(ease,{scale:.92,filter:'brightness(.72)',borderRadius:'40px',ease:'none',scrollTrigger:{trigger:care,start:'top bottom',end:'top top',scrub:true}});
   return ()=>{care.classList.remove('stacking');pin.kill();tween.scrollTrigger?.kill();g.set(ease,{clearProps:'all'})};});}
 
+/* Especialistas: no computador a seção fica presa e as profissionais passam de lado, com barra de progresso. */
+function specialistsRail(){const g=G(),mm=g.matchMedia();mm.add('(min-width: 1025px)',()=>{const sec=$('.specialists'),track=$('.pro-grid');if(!sec||!track||track.children.length<3)return;sec.classList.add('h-scroll');const bar=$('.pro-progress span');
+  const dist=()=>Math.max(0,track.scrollWidth-track.parentElement.clientWidth);
+  const tween=g.to(track,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:sec,start:'top top',end:()=>'+='+Math.max(dist()*1.2,innerHeight*.6),pin:true,scrub:.6,invalidateOnRefresh:true,onUpdate:self=>bar&&g.set(bar,{scaleX:self.progress})}});
+  return ()=>{sec.classList.remove('h-scroll');tween.scrollTrigger?.kill();g.set(track,{clearProps:'transform'})};});}
+/* Rodapé em cortina: o conteúdo sobe e revela o rodapé parado por baixo (só no computador e se o rodapé couber na tela). */
+function footerCurtain(){const g=G(),mm=g.matchMedia();mm.add('(min-width: 1025px)',()=>{const foot=$('.footer');if(!foot||foot.offsetHeight>innerHeight)return;document.body.classList.add('curtain');
+  const tween=g.fromTo('.footer-top,.footer-cols',{yPercent:-30,autoAlpha:.2},{yPercent:0,autoAlpha:1,ease:'none',scrollTrigger:{trigger:'.final',start:'bottom bottom',end:()=>'+='+foot.offsetHeight,scrub:true}});
+  return ()=>{document.body.classList.remove('curtain');tween.scrollTrigger?.kill()};});}
+/* Janelas nascem do botão que as abriu (o gatilho vira a janela) em vez de surgirem do centro. */
+document.addEventListener('lumea-modal',e=>{if(!motionOn())return;const m=$('.modal'),from=e.detail?.origin;if(!m||!from||from===document.body||m.contains(from))return;const r=from.getBoundingClientRect(),b=m.getBoundingClientRect();if(!r.width||!r.height||r.bottom<0||r.top>innerHeight)return;register();const g=G();m.style.animation='none';
+  g.fromTo(m,{x:r.left-b.left,y:r.top-b.top,scaleX:r.width/b.width,scaleY:r.height/b.height,transformOrigin:'0 0',borderRadius:Math.min(40,r.height/2)},{x:0,y:0,scaleX:1,scaleY:1,borderRadius:14,duration:.62,ease:'expo.out',clearProps:'transform,borderRadius'});
+  g.from([...m.children],{autoAlpha:0,y:10,duration:.4,delay:.2,stagger:.025,ease:'power2.out',clearProps:'all'});});
+
 export function stopMotion(){ctx?.revert();ctx=null;spy?.disconnect();spy=null;journeyIO?.disconnect();journeyIO=null;}
 
 export function startMotion(refreshOnly=false){try{runMotion(refreshOnly)}catch(err){console.warn('Animações desativadas:',err);ctx?.revert();ctx=null;document.documentElement.classList.remove('motion');$$('.preloader').forEach(p=>p.remove());document.body.classList.remove('menu-lock')}}
 function runMotion(refreshOnly){scrollSpy();journeySteps();if(refreshOnly){if(motionOn()){ctx?.add(()=>comparatorSweep());ST()?.refresh()}return}
   if(!motionOn()){document.documentElement.classList.remove('motion');return}
   register();document.documentElement.classList.add('motion');
-  ctx=G().context(()=>{const intro=introTimeline();faceTilt();heroScroll();rescanLoop();eyebrowLines();tiltCards();heroLight();cursorRing();stackSections();headings();easePhotos();careRows();journeyRail();statement();batches();comparatorSweep();galleryReveal();marqueeVelocity();magnetic();cursorPreview();finale();if(intro)intro.play();});
+  ctx=G().context(()=>{const intro=introTimeline();faceTilt();heroScroll();rescanLoop();eyebrowLines();tiltCards();heroLight();cursorRing();stackSections();specialistsRail();footerCurtain();headings();easePhotos();careRows();journeyRail();statement();batches();comparatorSweep();galleryReveal();marqueeVelocity();magnetic();cursorPreview();finale();if(intro)intro.play();});
   requestAnimationFrame(()=>ST()?.refresh());}
 
 /* Abertura (uma vez por sessão) e entrada do hero: o rosto se revela a partir do olhar. */
 function introTimeline(){const g=G(),title=$('[data-hero-title]');if(!title)return null;const tl=g.timeline({paused:true,defaults:{ease:'expo.out'}});const first=!sessionStorage.getItem('lumea-intro')&&!/[?&]semintro/.test(location.search);
-  if(first){sessionStorage.setItem('lumea-intro','1');setTimeout(()=>{if(tl.progress()<1)tl.progress(1);$('.preloader')?.remove();document.body.classList.remove('menu-lock')},4500);const pre=document.createElement('div');pre.className='preloader';pre.setAttribute('aria-hidden','true');pre.innerHTML='<svg viewBox="0 0 80 80"><path d="M22 15v49h35"/><path class="gold" d="M51 11c-22 13-23 28-10 33 10 4 10 13-3 20M58 11 35 38M64 20 46 39M66 30l-15 12"/></svg><span>LUMÉA</span>';document.body.append(pre);document.body.classList.add('menu-lock');
-    const paths=$$('path',pre);paths.forEach(p=>{const l=p.getTotalLength();p.style.strokeDasharray=l;p.style.strokeDashoffset=l});
-    tl.to(paths,{strokeDashoffset:0,duration:1.1,ease:'power2.inOut',stagger:.15}).from($('span',pre),{yPercent:100,autoAlpha:0,duration:.8},'-=.5').to(pre,{clipPath:'inset(0 0 100% 0)',duration:.9,ease:'expo.inOut',onComplete:()=>{pre.remove();document.body.classList.remove('menu-lock')}},'+=.15');}
-  const split=SPLIT()?SPLIT().create(title,{type:'words,chars'}):null;const start=first?'-=.3':0;
+  if(first){sessionStorage.setItem('lumea-intro','1');preloader(tl)}
+  const split=SPLIT()?SPLIT().create(title,{type:'words,chars'}):null;const start=first?'-=1':0;
   tl.fromTo('[data-face] picture',{clipPath:'circle(0% at 50% 38%)'},{clipPath:'circle(75% at 50% 38%)',duration:1.8,ease:'expo.inOut',clearProps:'clipPath'},start)
     .from('[data-face] img',{scale:1.25,duration:2.4,ease:'expo.out'},'<.1')
     .from('.hero-pill',{y:16,autoAlpha:0,duration:.8},'<.3')
@@ -72,6 +84,34 @@ function introTimeline(){const g=G(),title=$('[data-hero-title]');if(!title)retu
     .from('[data-slot]',{y:30,autoAlpha:0,duration:1},'-=1')
     .from('.face-note',{autoAlpha:0,duration:.6},'-=.6');
   return tl;}
+
+/* Abertura editorial (uma vez por sessão): o símbolo se desenha, LUMÉA sobe letra a letra fechando o espaçamento,
+   um fio dourado cruza a tela e a página se abre em duas a partir dele, revelando o rosto do hero.
+   As duas metades têm o mesmo conteúdo, cada uma recortada na sua metade: o corte cai exatamente sobre o fio.
+   Clique, toque, tecla ou rolagem pulam direto para a abertura. */
+function preloader(tl){const g=G();const stage=`<div class="pre-stage"><div class="pre-glow"></div><svg class="pre-symbol" viewBox="0 0 80 80"><path d="M22 15v49h35"/><path class="gold" d="M51 11c-22 13-23 28-10 33 10 4 10 13-3 20M58 11 35 38M64 20 46 39M66 30l-15 12"/></svg><p class="pre-word">${[...'LUMÉA'].map(c=>`<span><b>${c}</b></span>`).join('')}</p><i class="pre-rule"></i><p class="pre-tag">${'Estética com tempo, escuta e pele real.'.split(' ').map(w=>`<span>${w}</span>`).join(' ')}</p><div class="pre-meta"><span>Clínica de estética avançada</span><span class="pre-count">000</span></div></div>`;
+  const pre=document.createElement('div');pre.className='preloader';pre.setAttribute('aria-hidden','true');pre.innerHTML=`<div class="pre-half top">${stage}</div><div class="pre-half bottom">${stage}</div>`;document.body.append(pre);document.body.classList.add('menu-lock');
+  const done=()=>{pre.remove();document.body.classList.remove('menu-lock');['pointerdown','keydown','wheel','touchstart'].forEach(ev=>removeEventListener(ev,skip))};
+  const skip=()=>{if(tl.time()<tl.labels.split)tl.seek('split')};['pointerdown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,skip,{passive:true}));
+  setTimeout(()=>{if(tl.progress()<1)tl.progress(1);if(pre.isConnected)done()},7000);
+  const paths=$$('path',pre);paths.forEach(p=>{const l=p.getTotalLength();p.style.strokeDasharray=l;p.style.strokeDashoffset=l});const count={v:0},counters=$$('.pre-count',pre);
+  tl.to(paths,{strokeDashoffset:0,duration:1.2,ease:'power2.inOut',stagger:.12},0)
+    .from($$('.pre-symbol',pre),{scale:.8,rotate:-8,duration:1.4,ease:'expo.out'},0)
+    .from($$('.pre-word b',pre),{yPercent:115,rotate:8,duration:1.2,ease:'expo.out',stagger:.07},.3)
+    .fromTo($$('.pre-word',pre),{letterSpacing:'.9em'},{letterSpacing:'.26em',duration:1.8,ease:'power3.out'},.3)
+    .from($$('.pre-glow',pre),{scale:.4,autoAlpha:0,duration:2,ease:'power2.out'},0)
+    .to(count,{v:100,duration:2.2,ease:'power1.inOut',onUpdate:()=>{const t=String(Math.round(count.v)).padStart(3,'0');counters.forEach(c=>c.textContent=t)}},0)
+    .from($$('.pre-meta',pre),{autoAlpha:0,duration:.6},.2)
+    .fromTo($$('.pre-rule',pre),{scaleX:0},{scaleX:1,duration:1,ease:'expo.inOut'},1)
+    .from($$('.pre-tag span',pre),{y:12,autoAlpha:0,filter:'blur(6px)',duration:.7,ease:'power3.out',stagger:.05},1.2)
+    .to($$('.pre-word b',pre),{color:'#b8955e',duration:.35,ease:'sine.inOut',stagger:.06,yoyo:true,repeat:1},1.7)
+    .addLabel('split',2.5)
+    .to($$('.pre-tag,.pre-meta',pre),{autoAlpha:0,duration:.3},'split')
+    .to($('.pre-half.top',pre),{yPercent:-52,duration:1.25,ease:'expo.inOut'},'split')
+    .to($('.pre-half.bottom',pre),{yPercent:52,duration:1.25,ease:'expo.inOut'},'split')
+    .to($$('.pre-stage',pre),{scale:1.06,duration:1.25,ease:'expo.inOut'},'split')
+    .set(pre,{pointerEvents:'none'},'split')
+    .add(done,'split+=1.25');}
 
 /* "Contato visual": o rosto inclina levemente seguindo o cursor; os marcadores flutuam em outra profundidade. */
 function faceTilt(){const hero=$('.hero'),tilt=$('[data-tilt]');if(!hero||!tilt||!finePointer())return;const g=G();g.set(tilt,{transformPerspective:900});const rx=g.quickTo(tilt,'rotationX',{duration:1,ease:'power3'}),ry=g.quickTo(tilt,'rotationY',{duration:1,ease:'power3'}),tx=g.quickTo(tilt,'x',{duration:1.2,ease:'power3'});const marks=[...$$('.region').map((m,i)=>[m,1+(i%3)*.35]),[$('.face-mesh'),.6]].filter(([m])=>m).map(([m,d])=>[g.quickTo(m,'x',{duration:1.4,ease:'power3'}),g.quickTo(m,'y',{duration:1.4,ease:'power3'}),d]);
@@ -91,7 +131,8 @@ function careRows(){const g=G();$$('.care-col').forEach(col=>{g.fromTo($$('h3,li
 /* Jornada: imagem fixa à esquerda troca conforme a etapa visível (funciona mesmo sem GSAP). */
 const dots=[[70,18],[68,22],[72,16],[66,20]];
 function journeySteps(){journeyIO?.disconnect();const steps=$$('.journey-step');if(!steps.length)return;const shots=$$('.journey-shot'),dot=$('.journey-dot'),counter=$('.journey-counter b');journeyIO=new IntersectionObserver(entries=>entries.forEach(e=>{if(!e.isIntersecting)return;const i=Number(e.target.dataset.step);steps.forEach(s=>s.classList.toggle('is-on',s===e.target));shots.forEach((s,k)=>s.classList.toggle('is-on',k===i));if(dot){const [x,y]=dots[i]||dots[0];dot.style.setProperty('--x',x+'%');dot.style.setProperty('--y',y+'%');$('b',dot).textContent=$('h3',e.target).textContent;dot.classList.remove('pop');void dot.offsetWidth;dot.classList.add('pop')}if(counter)counter.textContent=String(i+1).padStart(2,'0')}),{rootMargin:'-45% 0px -45% 0px'});steps.forEach(s=>journeyIO.observe(s));}
-function journeyRail(){G().fromTo('.journey-rail span',{scaleY:0},{scaleY:1,ease:'none',scrollTrigger:{trigger:'.journey-steps',start:'top 55%',end:'bottom 60%',scrub:true}});}
+/* Fio da jornada: uma linha ondulada se desenha conforme a leitura avança, como uma assinatura. */
+function journeyRail(){G().fromTo('.thread-draw',{strokeDashoffset:1},{strokeDashoffset:0,ease:'none',scrollTrigger:{trigger:'.journey-steps',start:'top 55%',end:'bottom 60%',scrub:true}});}
 
 /* Frase grande acende palavra por palavra; etiquetas flutuam em profundidades diferentes. */
 function statement(){const g=G(),el=$('[data-words]');if(!el)return;if(SPLIT()){const split=SPLIT().create(el,{type:'words'});g.fromTo(split.words,{opacity:.14},{opacity:1,stagger:.08,ease:'none',scrollTrigger:{trigger:el,start:'top 78%',end:'bottom 45%',scrub:true}})}

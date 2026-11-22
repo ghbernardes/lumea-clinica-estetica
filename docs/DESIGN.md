@@ -38,7 +38,9 @@ Vinho é acento, não fundo dominante. Fundo nunca é branco puro.
 
 ## Movimento (GSAP 3.15 local: ScrollTrigger, SplitText)
 
-- Abertura: monograma desenhado sobre areia, uma vez por sessão (`?semintro` pula).
+- Abertura (3.5): sobre linho com grão e brilho rosado, o monograma se desenha, LUMÉA sobe letra a letra fechando o espaçamento (.9em → .26em), um fio dourado cruza a tela e a página se abre em duas exatamente sobre o fio. Contador 000→100 no canto. Uma vez por sessão; clique, toque, tecla ou rolagem pulam; `?semintro` desliga; nunca aparece com movimento reduzido.
+- Janelas nascem do botão que as abriu (o gatilho vira a janela).
+- Jornada: fio ondulado desenhado pela rolagem. Especialistas: seção presa com rolagem horizontal (computador). Rodapé em cortina: o conteúdo sobe e revela o rodapé parado.
 - Hero: rosto revelado em círculo a partir dos olhos; título letra a letra saindo do desfoque; marcadores se desenham; números contam; o rosto inclina seguindo o cursor (só mouse).
 - Cardápio: linhas em cascata; foto de fundo troca em transição cruzada ao passar o mouse.
 - Jornada: imagem fixa (`position: sticky`) troca por etapa, com ponto rotulado, contador e linha de progresso. A troca usa IntersectionObserver e funciona sem GSAP.
